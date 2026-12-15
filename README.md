@@ -104,11 +104,9 @@ Lancer l'application sur Chrome :
 flutter run -d chrome
 ```
 
-## 7. Prototype Figma
 
-[Consulter le prototype DzTrip](https://www.figma.com/design/6gl0nImbAWeP67AMrDEDQ0/Atelier_3?node-id=0-1)
 
-## 8. Gestion des données
+## 7. Gestion des données
 
 Les destinations, les favoris et les étapes du voyage sont
 gérés à l'aide de listes en mémoire.
@@ -122,7 +120,7 @@ complète de l'application.
 La carte est une illustration interactive avec zoom,
 et non un système de navigation GPS.
 
-## 9. Tests et validation
+## 8. Tests et validation
 
 Les fonctionnalités principales ont été testées sur Google Chrome.
 
@@ -138,13 +136,13 @@ Résultat obtenu :
 No issues found!
 ```
 
-## 10. Gestion des versions
+## 9. Gestion des versions
 
 Git et GitHub ont été utilisés pendant le développement.
 Chaque fonctionnalité importante a fait l'objet d'un commit
 distinct avec un message descriptif.
 
-## 11. Conclusion
+## 10. Conclusion
 
 Ce projet permet de mettre en pratique les connaissances
 acquises en développement Flutter, notamment la navigation,
