@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/itineraire_service.dart';
 import 'ajouter_etape_screen.dart';
+import 'modifier_etape_screen.dart';
 
 class ItineraireScreen extends StatefulWidget {
   const ItineraireScreen({super.key});
@@ -11,6 +12,43 @@ class ItineraireScreen extends StatefulWidget {
 }
 
 class _ItineraireScreenState extends State<ItineraireScreen> {
+  int? indexSelectionne;
+
+  Future<void> modifierEtape() async {
+    if (indexSelectionne == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Veuillez sélectionner une étape'),
+        ),
+      );
+      return;
+    }
+
+    final index = indexSelectionne!;
+
+    final resultat = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ModifierEtapeScreen(
+          index: index,
+          etape: ItineraireService.etapes[index],
+        ),
+      ),
+    );
+
+    if (resultat == true && mounted) {
+      setState(() {
+        indexSelectionne = null;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Étape modifiée avec succès !'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final etapes = ItineraireService.etapes;
@@ -73,17 +111,40 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
               ),
             ),
 
-            const SizedBox(height: 45),
+            const SizedBox(height: 35),
 
-            ...etapes.map(
-              (etape) => Card(
-                color: Colors.white,
+            const Text(
+              'Sélectionnez une étape pour la modifier.',
+              style: TextStyle(color: Colors.grey),
+            ),
+
+            const SizedBox(height: 15),
+
+            ...List.generate(etapes.length, (index) {
+              final etape = etapes[index];
+              final selectionne = indexSelectionne == index;
+
+              return Card(
+                color: selectionne
+                    ? const Color(0xFFD4EED5)
+                    : Colors.white,
                 elevation: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(
+                    color: selectionne
+                        ? Colors.green
+                        : Colors.transparent,
+                    width: 2,
+                  ),
                 ),
                 child: ListTile(
+                  onTap: () {
+                    setState(() {
+                      indexSelectionne = index;
+                    });
+                  },
                   contentPadding: const EdgeInsets.all(8),
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
@@ -115,9 +176,15 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
                       Text(etape.description),
                     ],
                   ),
+                  trailing: selectionne
+                      ? const Icon(
+                          Icons.check_circle,
+                          color: Colors.green,
+                        )
+                      : null,
                 ),
-              ),
-            ),
+              );
+            }),
 
             const SizedBox(height: 15),
 
@@ -142,7 +209,9 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
                   );
 
                   if (resultat == true && mounted) {
-                    setState(() {});
+                    setState(() {
+                      indexSelectionne = null;
+                    });
 
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
@@ -173,7 +242,7 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
                     backgroundColor: const Color(0xFFB9E5D1),
                     foregroundColor: Colors.black,
                   ),
-                  onPressed: null,
+                  onPressed: modifierEtape,
                   child: const Text('Modifier'),
                 ),
                 ElevatedButton(
