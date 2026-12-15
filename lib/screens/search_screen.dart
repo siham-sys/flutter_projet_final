@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/destination_service.dart';
+import 'details_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -168,9 +169,7 @@ class _SearchScreenState extends State<SearchScreen> {
             Expanded(
               child: destinations.isEmpty
                   ? const Center(
-                      child: Text(
-                        'Aucune destination trouvée',
-                      ),
+                      child: Text('Aucune destination trouvée'),
                     )
                   : ListView.builder(
                       itemCount: destinations.length,
@@ -185,6 +184,16 @@ class _SearchScreenState extends State<SearchScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: ListTile(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => DetailsScreen(
+                                    destination: destination,
+                                  ),
+                                ),
+                              );
+                            },
                             contentPadding: const EdgeInsets.all(10),
                             leading: ClipRRect(
                               borderRadius: BorderRadius.circular(8),
@@ -215,9 +224,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             subtitle: Text(
                               '${destination.categorie}\n⭐ ${destination.note}',
                             ),
-                            trailing: const Icon(
-                              Icons.chevron_right,
-                            ),
+                            trailing: const Icon(Icons.chevron_right),
                           ),
                         );
                       },
