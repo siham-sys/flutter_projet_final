@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/favoris_screen.dart';
+import 'screens/itineraire_screen.dart';
 import 'widgets/bottom_navigation.dart';
 
 void main() {
@@ -42,7 +43,7 @@ class _MainScreenState extends State<MainScreen> {
     HomeScreen(),
     SearchScreen(),
     FavorisScreen(),
-    Center(child: Text('Mon voyage')),
+    ItineraireScreen(),
   ];
 
   @override

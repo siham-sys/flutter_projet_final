@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import '../services/itineraire_service.dart';
+
+class ItineraireScreen extends StatefulWidget {
+  const ItineraireScreen({super.key});
+
+  @override
+  State<ItineraireScreen> createState() =>
+      _ItineraireScreenState();
+}
+
+class _ItineraireScreenState
+    extends State<ItineraireScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final etapes = ItineraireService.etapes;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        title: const Text(
+          'Mon voyage',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            // En-tête du voyage
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: const Color(0xFFD4EED5),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 5,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Row(
+                children: [
+                  Text(
+                    '🧳',
+                    style: TextStyle(fontSize: 32),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Voyage en Algérie – 5 jours',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Color(0xFF116B29),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text('Mon itinéraire'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 45),
+
+            // Liste des étapes
+            ...etapes.map(
+              (etape) => Card(
+                color: Colors.white,
+                elevation: 4,
+                margin: const EdgeInsets.only(bottom: 20),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(8),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      etape.image,
+                      width: 110,
+                      height: 85,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  title: Text(
+                    'Jour ${etape.jour}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '📍 ${etape.ville}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                      Text(etape.lieu),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            // Bouton Ajouter
+            SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      const Color(0xFF116B29),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: null,
+                child: const Text(
+                  '+ Ajouter une étape',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
+            Row(
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        const Color(0xFFB9E5D1),
+                    foregroundColor: Colors.black,
+                  ),
+                  onPressed: null,
+                  child: const Text('Modifier'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        const Color(0xFFF4C1C1),
+                    foregroundColor: Colors.red,
+                  ),
+                  onPressed: null,
+                  child: const Text('Supprimer'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
