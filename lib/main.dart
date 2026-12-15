@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
+import 'screens/search_screen.dart';
 import 'widgets/bottom_navigation.dart';
 
 void main() {
@@ -38,7 +39,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> pages = const [
     HomeScreen(),
-    Center(child: Text('Recherche')),
+    SearchScreen(),
     Center(child: Text('Mes favoris')),
     Center(child: Text('Mon voyage')),
   ];
