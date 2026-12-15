@@ -1,8 +1,19 @@
 import 'package:flutter/material.dart';
 import '../services/destination_service.dart';
+import 'details_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  void ouvrirRecherche(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SearchScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +25,6 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Bannière principale
               Container(
                 height: 210,
                 width: double.infinity,
@@ -48,6 +58,8 @@ class HomeScreen extends StatelessWidget {
                       ),
                       const Spacer(),
                       TextField(
+                        readOnly: true,
+                        onTap: () => ouvrirRecherche(context),
                         decoration: InputDecoration(
                           hintText: 'Rechercher une ville...',
                           prefixIcon: const Icon(Icons.search),
@@ -66,21 +78,24 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 30),
 
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     'Destinations Populaires',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(
-                    'voir tout >',
-                    style: TextStyle(
-                      color: Color(0xFF008F50),
-                      fontWeight: FontWeight.bold,
+                  TextButton(
+                    onPressed: () => ouvrirRecherche(context),
+                    child: const Text(
+                      'voir tout >',
+                      style: TextStyle(
+                        color: Color(0xFF008F50),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -88,7 +103,6 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 25),
 
-              // Liste des destinations populaires
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -104,30 +118,34 @@ class HomeScreen extends StatelessWidget {
                   final destination =
                       DestinationService.destinations[index];
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            destination.image,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: Colors.green.shade100,
-                                child: const Center(
-                                  child: Icon(Icons.landscape, size: 45),
-                                ),
-                              );
-                            },
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DetailsScreen(
+                            destination: destination,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text('📍 ${destination.nom}'),
-                    ],
+                      );
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.asset(
+                              destination.image,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text('📍 ${destination.nom}'),
+                      ],
+                    ),
                   );
                 },
               ),
