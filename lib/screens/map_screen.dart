@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/destination_service.dart';
+import 'details_screen.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -12,27 +14,15 @@ class _MapScreenState extends State<MapScreen> {
       TransformationController();
 
   double zoom = 1.0;
+  String recherche = '';
 
-  void agrandir() {
-    if (zoom < 4.0) {
-      setState(() {
-        zoom += 0.5;
-        controller.value = Matrix4.diagonal3Values(
-          zoom, zoom, 1.0,
-        );
-      });
-    }
-  }
-
-  void reduire() {
-    if (zoom > 1.0) {
-      setState(() {
-        zoom -= 0.5;
-        controller.value = Matrix4.diagonal3Values(
-          zoom, zoom, 1.0,
-        );
-      });
-    }
+  void modifierZoom(double valeur) {
+    setState(() {
+      zoom = (zoom + valeur).clamp(1.0, 4.0).toDouble();
+      controller.value = Matrix4.diagonal3Values(
+        zoom, zoom, 1.0,
+      );
+    });
   }
 
   @override
@@ -43,6 +33,13 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final resultats = DestinationService.destinations
+        .where((destination) =>
+            destination.nom.toLowerCase().contains(
+                  recherche.toLowerCase().trim(),
+                ))
+        .toList();
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -84,6 +81,11 @@ class _MapScreenState extends State<MapScreen> {
             const SizedBox(height: 30),
 
             TextField(
+              onChanged: (value) {
+                setState(() {
+                  recherche = value;
+                });
+              },
               decoration: InputDecoration(
                 hintText: 'Recherche un lieu...',
                 prefixIcon: const Icon(Icons.search),
@@ -95,6 +97,41 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
+
+            if (recherche.trim().isNotEmpty)
+              Column(
+                children: [
+                  if (resultats.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(15),
+                      child: Text('Aucune destination trouvée'),
+                    ),
+
+                  ...resultats.map(
+                    (destination) => Card(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                        ),
+                        title: Text(destination.nom),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => DetailsScreen(
+                                destination: destination,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
 
             const SizedBox(height: 30),
 
@@ -110,7 +147,7 @@ class _MapScreenState extends State<MapScreen> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  onPressed: agrandir,
+                  onPressed: () => modifierZoom(0.5),
                   child: const Icon(Icons.add),
                 ),
 
@@ -125,7 +162,7 @@ class _MapScreenState extends State<MapScreen> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  onPressed: reduire,
+                  onPressed: () => modifierZoom(-0.5),
                   child: const Icon(Icons.remove),
                 ),
               ],
