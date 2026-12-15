@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/destination.dart';
 import '../services/favoris_service.dart';
+import 'map_screen.dart';
 
 class DetailsScreen extends StatefulWidget {
   final Destination destination;
@@ -170,7 +171,14 @@ class _DetailsScreenState extends State<DetailsScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: null,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MapScreen(),
+                    ),
+                  );
+                },
                 child: const Text(
                   '📍 Voir sur la carte',
                   style: TextStyle(
