@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/destination.dart';
+import '../services/favoris_service.dart';
 
 class DetailsScreen extends StatefulWidget {
   final Destination destination;
@@ -14,8 +15,6 @@ class DetailsScreen extends StatefulWidget {
 }
 
 class _DetailsScreenState extends State<DetailsScreen> {
-  bool estFavori = false;
-
   String obtenirPhoto() {
     switch (widget.destination.nom) {
       case 'Alger':
@@ -32,6 +31,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final destination = widget.destination;
+    final estFavori = FavorisService.estFavori(destination);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -75,8 +75,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       ),
                       onPressed: () {
                         setState(() {
-                          estFavori = !estFavori;
+                          FavorisService.basculerFavori(destination);
                         });
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              FavorisService.estFavori(destination)
+                                  ? 'Destination ajoutée aux favoris'
+                                  : 'Destination retirée des favoris',
+                            ),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
                       },
                     ),
                   ),
