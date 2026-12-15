@@ -14,13 +14,15 @@ class ItineraireScreen extends StatefulWidget {
 class _ItineraireScreenState extends State<ItineraireScreen> {
   int? indexSelectionne;
 
+  void afficherMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
   Future<void> modifierEtape() async {
     if (indexSelectionne == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Veuillez sélectionner une étape'),
-        ),
-      );
+      afficherMessage('Veuillez sélectionner une étape');
       return;
     }
 
@@ -41,11 +43,55 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
         indexSelectionne = null;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Étape modifiée avec succès !'),
+      afficherMessage('Étape modifiée avec succès !');
+    }
+  }
+
+  // Suppression avec confirmation
+  Future<void> supprimerEtape() async {
+    if (indexSelectionne == null) {
+      afficherMessage('Veuillez sélectionner une étape');
+      return;
+    }
+
+    final index = indexSelectionne!;
+    final etape = ItineraireService.etapes[index];
+
+    final confirmation = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('Supprimer une étape'),
+        content: Text(
+          'Voulez-vous vraiment supprimer l’étape de ${etape.ville} ?',
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, false);
+            },
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context, true);
+            },
+            child: const Text(
+              'Supprimer',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmation == true && mounted) {
+      setState(() {
+        ItineraireService.supprimer(index);
+        indexSelectionne = null;
+      });
+
+      afficherMessage('Étape supprimée avec succès !');
     }
   }
 
@@ -114,11 +160,18 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
             const SizedBox(height: 35),
 
             const Text(
-              'Sélectionnez une étape pour la modifier.',
+              'Sélectionnez une étape pour la modifier ou la supprimer.',
+              textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey),
             ),
 
             const SizedBox(height: 15),
+
+            if (etapes.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(30),
+                child: Text('Aucune étape dans votre voyage'),
+              ),
 
             ...List.generate(etapes.length, (index) {
               final etape = etapes[index];
@@ -213,13 +266,7 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
                       indexSelectionne = null;
                     });
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Étape ajoutée avec succès !',
-                        ),
-                      ),
-                    );
+                    afficherMessage('Étape ajoutée avec succès !');
                   }
                 },
                 child: const Text(
@@ -250,7 +297,7 @@ class _ItineraireScreenState extends State<ItineraireScreen> {
                     backgroundColor: const Color(0xFFF4C1C1),
                     foregroundColor: Colors.red,
                   ),
-                  onPressed: null,
+                  onPressed: supprimerEtape,
                   child: const Text('Supprimer'),
                 ),
               ],
