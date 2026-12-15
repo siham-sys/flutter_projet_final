@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/itineraire_service.dart';
+import 'ajouter_etape_screen.dart';
 
 class ItineraireScreen extends StatefulWidget {
   const ItineraireScreen({super.key});
@@ -9,8 +10,7 @@ class ItineraireScreen extends StatefulWidget {
       _ItineraireScreenState();
 }
 
-class _ItineraireScreenState
-    extends State<ItineraireScreen> {
+class _ItineraireScreenState extends State<ItineraireScreen> {
   @override
   Widget build(BuildContext context) {
     final etapes = ItineraireService.etapes;
@@ -31,7 +31,6 @@ class _ItineraireScreenState
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // En-tête du voyage
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(15),
@@ -76,7 +75,6 @@ class _ItineraireScreenState
 
             const SizedBox(height: 45),
 
-            // Liste des étapes
             ...etapes.map(
               (etape) => Card(
                 color: Colors.white,
@@ -114,6 +112,7 @@ class _ItineraireScreenState
                         ),
                       ),
                       Text(etape.lieu),
+                      Text(etape.description),
                     ],
                   ),
                 ),
@@ -122,21 +121,38 @@ class _ItineraireScreenState
 
             const SizedBox(height: 15),
 
-            // Bouton Ajouter
             SizedBox(
               width: double.infinity,
               height: 45,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      const Color(0xFF116B29),
+                  backgroundColor: const Color(0xFF116B29),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onPressed: null,
+                onPressed: () async {
+                  final resultat = await Navigator.push<bool>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const AjouterEtapeScreen(),
+                    ),
+                  );
+
+                  if (resultat == true && mounted) {
+                    setState(() {});
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Étape ajoutée avec succès !',
+                        ),
+                      ),
+                    );
+                  }
+                },
                 child: const Text(
                   '+ Ajouter une étape',
                   style: TextStyle(
@@ -154,8 +170,7 @@ class _ItineraireScreenState
               children: [
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        const Color(0xFFB9E5D1),
+                    backgroundColor: const Color(0xFFB9E5D1),
                     foregroundColor: Colors.black,
                   ),
                   onPressed: null,
@@ -163,8 +178,7 @@ class _ItineraireScreenState
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        const Color(0xFFF4C1C1),
+                    backgroundColor: const Color(0xFFF4C1C1),
                     foregroundColor: Colors.red,
                   ),
                   onPressed: null,
