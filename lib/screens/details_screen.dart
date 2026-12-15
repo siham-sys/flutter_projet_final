@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/destination.dart';
+import '../models/etape.dart';
 import '../services/favoris_service.dart';
+import '../services/itineraire_service.dart';
 import 'map_screen.dart';
 
 class DetailsScreen extends StatefulWidget {
@@ -27,6 +29,39 @@ class _DetailsScreenState extends State<DetailsScreen> {
       default:
         return widget.destination.image;
     }
+  }
+
+  void ajouterAuVoyage() {
+    final destination = widget.destination;
+
+    int prochainJour = 1;
+
+    for (final etape in ItineraireService.etapes) {
+      if (etape.jour >= prochainJour) {
+        prochainJour = etape.jour + 1;
+      }
+    }
+
+    final etape = Etape(
+      ville: destination.nom,
+      jour: prochainJour,
+      lieu: destination.lieux.isNotEmpty
+          ? destination.lieux.first
+          : destination.nom,
+      description: 'Découverte de ${destination.nom}',
+      image: obtenirPhoto(),
+    );
+
+    ItineraireService.ajouter(etape);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: const Color(0xFF116B29),
+        content: Text(
+          '${destination.nom} ajoutée à votre voyage !',
+        ),
+      ),
+    );
   }
 
   @override
@@ -202,7 +237,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  onPressed: null,
+                  onPressed: ajouterAuVoyage,
                   child: const Text(
                     '+ Ajouter à mon voyage',
                   ),
