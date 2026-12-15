@@ -8,6 +8,39 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
+  final TransformationController controller =
+      TransformationController();
+
+  double zoom = 1.0;
+
+  void agrandir() {
+    if (zoom < 4.0) {
+      setState(() {
+        zoom += 0.5;
+        controller.value = Matrix4.diagonal3Values(
+          zoom, zoom, 1.0,
+        );
+      });
+    }
+  }
+
+  void reduire() {
+    if (zoom > 1.0) {
+      setState(() {
+        zoom -= 0.5;
+        controller.value = Matrix4.diagonal3Values(
+          zoom, zoom, 1.0,
+        );
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -26,20 +59,30 @@ class _MapScreenState extends State<MapScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // Carte originale du prototype Figma
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/carte.jpg',
-                width: double.infinity,
+              child: SizedBox(
                 height: 480,
-                fit: BoxFit.contain,
+                width: double.infinity,
+                child: InteractiveViewer(
+                  transformationController: controller,
+                  minScale: 1.0,
+                  maxScale: 4.0,
+                  onInteractionEnd: (details) {
+                    setState(() {
+                      zoom = controller.value.getMaxScaleOnAxis();
+                    });
+                  },
+                  child: Image.asset(
+                    'assets/images/carte.jpg',
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
 
             const SizedBox(height: 30),
 
-            // Barre de recherche
             TextField(
               decoration: InputDecoration(
                 hintText: 'Recherche un lieu...',
@@ -55,7 +98,6 @@ class _MapScreenState extends State<MapScreen> {
 
             const SizedBox(height: 30),
 
-            // Boutons de zoom
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -68,7 +110,7 @@ class _MapScreenState extends State<MapScreen> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  onPressed: null,
+                  onPressed: agrandir,
                   child: const Icon(Icons.add),
                 ),
 
@@ -83,7 +125,7 @@ class _MapScreenState extends State<MapScreen> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  onPressed: null,
+                  onPressed: reduire,
                   child: const Icon(Icons.remove),
                 ),
               ],
